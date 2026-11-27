@@ -10,7 +10,16 @@ import java.util.List;
 @ConfigurationProperties(prefix = "proxy")
 public class ProxyProperties {
 
+    private boolean featureFlag;
     private List<Target> targets = new ArrayList<>();
+
+    public boolean isFeatureFlag() {
+        return featureFlag;
+    }
+
+    public void setFeatureFlag(boolean featureFlag) {
+        this.featureFlag = featureFlag;
+    }
 
     public List<Target> getTargets() {
         return targets;

@@ -27,6 +27,22 @@ public class GatewayRoutesConfig {
             throw new IllegalStateException("Список proxy.targets в application.yml не должен быть пустым");
         }
 
+        // Если feature-flag выключен — 100% трафика идет на первый маршрут
+        if (!properties.isFeatureFlag()) {
+            ProxyProperties.Target primary = targets.getFirst();
+            return route(primary.getId())
+                    .route(path("/**"), http())
+                    .before(uri(primary.getUrl()))
+                    .build();
+        }
+
+        // Если у последнего маршрута вес 0, вычисляем остаток от 100
+        int assignedSum = targets.stream().mapToInt(ProxyProperties.Target::getWeight).sum();
+        ProxyProperties.Target last = targets.getLast();
+        if (last.getWeight() == 0 && assignedSum < 100) {
+            last.setWeight(100 - assignedSum);
+        }
+
         int totalWeight = targets.stream().mapToInt(ProxyProperties.Target::getWeight).sum();
 
         RouterFunction<ServerResponse> combinedRoutes = null;

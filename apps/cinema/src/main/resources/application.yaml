@@ -6,13 +6,15 @@ spring:
     name: cinema
 
 proxy:
+  feature-flag: ${GRADUAL_MIGRATION:false}
+  migration-percent: ${MOVIES_MIGRATION_PERCENT:80}
   targets:
-    - id: route_1
+    - id: route_1_old_monolith
       url: http://localhost:8081
-      weight: 80
-    - id: route_2
+      weight: ${MOVIES_MIGRATION_PERCENT:80}
+    - id: route_2_new_movie_microservice
       url: http://localhost:8082
-      weight: 20
+      weight: 0 # Вычислится автоматически как 100 - migration-percent
 
 logging:
   level:
