@@ -1,0 +1,58 @@
+@startuml
+title КиноБездна Диаграмма контейнеров
+
+top to bottom direction
+
+!includeurl https://raw.githubusercontent.com/RicardoNiepel/C4-PlantUML/master/C4_Component.puml
+
+System(CineAbyss, "CineAbyss System", "Система КиноБездна")
+
+Boundary(users_group, "Аудитория системы", "Пользователи") {
+    Person(user, "User", "Пользователи КиноБездны")
+}
+
+Container_Boundary(CineAbyss, "Система КиноБездна") {
+  Container(WebApp, "Web Application", "Java, Spring", "Доступ пользователей, просмотр контента на разных устройствах")
+  Container(APIGateway, "API Gateway", "Java, Spring", "Маршрутизация и балансировка нагрузки")
+  Container(AuthService, "Keycloak", "Java, Quarkus, OIDC", "Регистрация, аутентификация и управление правами доступа")
+  Container(PaymentService, "Payment Service", "Java, Spring", "Проведение оплаты пользователей")
+  Container(MovieService, "Movie Service", "Java, Spring", "Предоставление данных о фильмах (рейтинги, жанры)")
+  Container(EventService, "Event Service", "Java, Spring", "Регистрация активности пользователей")
+  Container(UserService, "User Service", "Java, Spring", "Информация о пользователях")
+  Container(SubscriptionService, "Subscription Service", "Java, Spring", "Управление подписками пользователей")
+  Container(Queue, "Queue", "Apache Kafka", "Очередь событий")
+  Container(DatabaseMovies, "Database", "PostgreSQL", "Храние метаинформации о фильмах")
+  Container(DatabaseUserEvents, "Database", "PostgreSQL", "Храние информации о событиях пользователей")
+  Container(DatabaseUsers, "Database", "PostgreSQL", "Храние информации о пользователях")
+}
+
+System_Ext(paymentAPI, "Платежная система", "Шлюз платежной системы")
+System_Ext(recommendationAPI, "Рекомендательная система", "API для получения подборок рекомендаций")
+System_Ext(S3, "Хранилище S3", "S3")
+
+Rel(user, WebApp, "Просмотр контента")
+Rel(WebApp,APIGateway,"Обработка запросов пользователя")
+Rel(APIGateway,AuthService,"Авторизация и аутентификация пользователей")
+Rel(APIGateway,UserService,"Получение данных о пользователях")
+Rel(APIGateway,PaymentService,"Проведение оплаты")
+Rel(APIGateway,MovieService,"Получение метаинформации о фильмах")
+Rel(APIGateway,SubscriptionService,"Обработка подписок пользователей")
+Rel(APIGateway,EventService,"Обработка событий пользователя")
+
+Rel(UserService,DatabaseUsers,"Информация о пользователях")
+Rel(SubscriptionService,DatabaseUsers,"Информация о подписках пользователей")
+Rel(PaymentService,DatabaseUsers,"Информация о оплатах пользователей")
+Rel(EventService,DatabaseUserEvents,"Информация о событиях пользователей")
+Rel(MovieService,DatabaseMovies,"Метаинформация о фильмах")
+
+Rel(Queue,EventService,"Чтение событий пользователей")
+
+Rel(UserService,Queue,"Отправка событий пользователей")
+Rel(SubscriptionService,Queue,"Отправка событий подписок")
+Rel(PaymentService,Queue,"Отправка событий оплаты")
+
+Rel(PaymentService,paymentAPI,"Шлюз платажей")
+Rel(SubscriptionService,recommendationAPI,"Получение рекомендаций")
+Rel(MovieService,S3,"Получение медиа контента")
+
+@enduml
