@@ -3,7 +3,7 @@ server:
   shutdown: graceful
 spring:
   application:
-    name: cinema
+    name: proxy
 
 proxy:
   feature-flag: ${GRADUAL_MIGRATION:false}
@@ -26,3 +26,11 @@ logging:
 #    org.springframework: ${SPRING_LOG_LEVEL:DEBUG}
 #    org.hibernate: ${HIBERNATE_LOG_LEVEL:INFO}
 #    liquibase: ${LIQUIBASE_LOG_LEVEL:INFO}
+
+management:
+  endpoints:
+    web:
+      base-path: /
+      exposure:
+        include: health
+

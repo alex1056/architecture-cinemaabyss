@@ -10,8 +10,17 @@ import java.util.List;
 @ConfigurationProperties(prefix = "proxy")
 public class ProxyProperties {
 
+    private int migrationPercent;
     private boolean featureFlag;
     private List<Target> targets = new ArrayList<>();
+
+    public Integer getMigrationPercent() {
+        return migrationPercent;
+    }
+
+    public void setMigrationPercent(int migrationPercent) {
+        this.migrationPercent = migrationPercent;
+    }
 
     public boolean isFeatureFlag() {
         return featureFlag;

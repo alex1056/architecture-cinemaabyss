@@ -1,6 +1,8 @@
 package gw.cinema.config;
 
 import jakarta.servlet.http.HttpServletRequest;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.web.servlet.function.RequestPredicate;
@@ -18,71 +20,47 @@ import static org.springframework.cloud.gateway.server.mvc.predicate.GatewayRequ
 @Configuration
 public class GatewayRoutesConfig {
 
-    private static final String CHOSEN_ROUTE_ATTR = "CHOSEN_WEIGHTED_ROUTE";
+    private static final Logger log = LoggerFactory.getLogger(GatewayRoutesConfig.class);
+    private static final String ROLL_ATTR = "MIGRATION_ROLL_VALUE";
 
     @Bean
     public RouterFunction<ServerResponse> multiWeightedRoutes(ProxyProperties properties) {
         List<ProxyProperties.Target> targets = properties.getTargets();
-        if (targets.isEmpty()) {
-            throw new IllegalStateException("Список proxy.targets в application.yml не должен быть пустым");
+        if (targets.size() < 2) {
+            throw new IllegalStateException("В proxy.targets должно быть минимум 2 сервиса (monolith и microservice)");
         }
 
-        // Если feature-flag выключен — 100% трафика идет на первый маршрут
-        if (!properties.isFeatureFlag()) {
-            ProxyProperties.Target primary = targets.getFirst();
-            return route(primary.getId())
-                    .route(path("/**"), http())
-                    .before(uri(primary.getUrl()))
-                    .build();
-        }
+        ProxyProperties.Target monolith = targets.get(0);
+        ProxyProperties.Target microservice = targets.get(1);
 
-        // Если у последнего маршрута вес 0, вычисляем остаток от 100
-        int assignedSum = targets.stream().mapToInt(ProxyProperties.Target::getWeight).sum();
-        ProxyProperties.Target last = targets.getLast();
-        if (last.getWeight() == 0 && assignedSum < 100) {
-            last.setWeight(100 - assignedSum);
-        }
+        int migrationPercent = properties.isFeatureFlag() ? properties.getMigrationPercent() : 0;
 
-        int totalWeight = targets.stream().mapToInt(ProxyProperties.Target::getWeight).sum();
+        log.info("=== PROXY CONFIG LOADED === featureFlag={}, migrationPercent={}%, monolith={}, microservice={}",
+                properties.isFeatureFlag(), migrationPercent, monolith.getUrl(), microservice.getUrl());
 
-        RouterFunction<ServerResponse> combinedRoutes = null;
-
-        for (ProxyProperties.Target target : targets) {
-            RequestPredicate weightPredicate = request -> {
-                HttpServletRequest servletRequest = request.servletRequest();
-                String chosenId = (String) servletRequest.getAttribute(CHOSEN_ROUTE_ATTR);
-                if (chosenId == null) {
-                    chosenId = pickTargetId(targets, totalWeight);
-                    servletRequest.setAttribute(CHOSEN_ROUTE_ATTR, chosenId);
-                }
-                return target.getId().equals(chosenId);
-            };
-
-            RouterFunction<ServerResponse> currentRoute = route(target.getId())
-                    .route(path("/**").and(weightPredicate), http())
-                    .before(uri(target.getUrl()))
-                    .build();
-
-            combinedRoutes = (combinedRoutes == null)
-                    ? currentRoute
-                    : combinedRoutes.and(currentRoute);
-        }
-
-        return combinedRoutes;
-    }
-
-    private String pickTargetId(List<ProxyProperties.Target> targets, int totalWeight) {
-        int roll = ThreadLocalRandom.current().nextInt(totalWeight);
-        int cumulative = 0;
-        for (ProxyProperties.Target target : targets) {
-            cumulative += target.getWeight();
-            if (roll < cumulative) {
-                return target.getId();
+        RequestPredicate toMicroservicePredicate = request -> {
+            HttpServletRequest servletReq = request.servletRequest();
+            Integer roll = (Integer) servletReq.getAttribute(ROLL_ATTR);
+            if (roll == null) {
+                roll = ThreadLocalRandom.current().nextInt(100);
+                servletReq.setAttribute(ROLL_ATTR, roll);
             }
-        }
-        return targets.getLast().getId();
+            return roll < migrationPercent;
+        };
+
+        // 1. migrationPercent% трафика с /api/** -> новый микросервис
+        RouterFunction<ServerResponse> apiToMicroservice = route(microservice.getId())
+                .route(path("/api/**").and(toMicroservicePredicate), http())
+                .before(uri(microservice.getUrl()))
+                .build();
+
+        // 2. Остальной трафик с /api/** -> старый монолит
+        RouterFunction<ServerResponse> apiToMonolith = route(monolith.getId())
+                .route(path("/api/**"), http())
+                .before(uri(monolith.getUrl()))
+                .build();
+
+        // Возвращаем только маршруты /api/**; всё остальное обрабатывает сам прокси-сервер
+        return apiToMicroservice.and(apiToMonolith);
     }
 }
-
-
-
