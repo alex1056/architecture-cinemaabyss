@@ -10,10 +10,10 @@ proxy:
   migration-percent: ${MOVIES_MIGRATION_PERCENT:80}
   targets:
     - id: route_1_old_monolith
-      url: http://localhost:8081
+      url: ${MONOLITH_URL:http://monolith:8080}
       weight: ${MOVIES_MIGRATION_PERCENT:80}
     - id: route_2_new_movie_microservice
-      url: http://localhost:8082
+      url: ${MOVIES_SERVICE_URL:http://movies-service:8081}
       weight: 0 # Вычислится автоматически как 100 - migration-percent
 
 logging:
