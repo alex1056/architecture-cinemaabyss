@@ -48,6 +48,12 @@ public class GatewayRoutesConfig {
             return roll < migrationPercent;
         };
 
+        // 0. 100% трафика с /api/users/** -> молотит
+        RouterFunction<ServerResponse> apiUsersToMonolith = route(monolith.getId())
+                .route(path("/api/users/**"), http())
+                .before(uri(monolith.getUrl()))
+                .build();
+
         // 1. migrationPercent% трафика с /api/** -> новый микросервис
         RouterFunction<ServerResponse> apiToMicroservice = route(microservice.getId())
                 .route(path("/api/**").and(toMicroservicePredicate), http())
@@ -60,7 +66,9 @@ public class GatewayRoutesConfig {
                 .before(uri(monolith.getUrl()))
                 .build();
 
-        // Возвращаем только маршруты /api/**; всё остальное обрабатывает сам прокси-сервер
-        return apiToMicroservice.and(apiToMonolith);
+        // Объединяем по приоритету: от частного к общему
+        return apiUsersToMonolith
+                .and(apiToMicroservice)
+                .and(apiToMonolith);
     }
 }
