@@ -2,9 +2,11 @@ name: API Tests
 
 on:
   push:
-    branches: [ main, master ]
+#    branches: [ main, master ]
+    branches: [ deploy ]
   pull_request:
-    branches: [ main, master ]
+#    branches: [ main, master ]
+    branches: [ deploy ]
   workflow_dispatch:
     inputs:
       environment:
