@@ -28,6 +28,6 @@ logging:
 management:
   endpoints:
     web:
-      base-path: /api/events
+#      base-path: /api/events
       exposure:
         include: health

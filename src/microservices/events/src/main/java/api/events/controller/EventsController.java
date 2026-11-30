@@ -43,7 +43,7 @@ public class EventsController {
     }
 
 
-    @GetMapping("/api/events/health")
+    @GetMapping("/health")
     public ResponseEntity<Map<String, Boolean>> health() {
         Status status = healthEndpoint.health().getStatus();
         boolean isUp = Status.UP.equals(status);
