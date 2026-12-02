@@ -8,15 +8,43 @@ metadata:
     nginx.ingress.kubernetes.io/ssl-redirect: "false"
 spec:
   rules:
-    - host: cinemaabyss.example.com
+    - host: cinemaabyss.monolith
       http:
         paths:
-          #дополните конфигурацию для /
-          ...
-          - path: /api/events
+          - path: /
             pathType: Prefix
             backend:
               service:
-                name: events-service
+                name: monolith
                 port:
-                  number: 8082
+                  number: 8080
+    - host: cinemaabyss.events
+      http:
+        paths:
+        - path: /
+          pathType: Prefix
+          backend:
+            service:
+              name: events-service
+              port:
+                number: 8082
+    - host: cinemaabyss.movies
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: movies-service
+                port:
+                  number: 8081
+#    - host: cinemaabyss.proxy # убрал чтобы все запросы приходили на proxy если не задано явного хоста
+    - http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: proxy-service
+                port:
+                  number: 8000
