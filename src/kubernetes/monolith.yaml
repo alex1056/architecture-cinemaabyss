@@ -23,7 +23,8 @@ spec:
       containers:
       - name: monolith
 #        image:  ghcr.io/db-exp/cinemaabysstest/monolith:latest
-        image:  architecture-cinemaabyss-monolith:latest
+#        image:  architecture-cinemaabyss-monolith:latest
+        image: ghcr.io/alex1056/architecture-cinemaabyss/monolith:latest
 #        imagePullPolicy: Always # всегда лезет в интернет за образом
         imagePullPolicy: IfNotPresent
         ports:

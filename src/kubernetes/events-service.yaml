@@ -23,7 +23,8 @@ spec:
       containers:
         - name: events-service
           #        image: ghcr.io/db-exp/cinemaabysstest/movies-service:latest
-          image: architecture-cinemaabyss-events-service:latest
+          image: ghcr.io/alex1056/architecture-cinemaabyss/events-service:latest
+#          image: architecture-cinemaabyss-events-service:latest
           #        imagePullPolicy: Always
           imagePullPolicy: IfNotPresent
           ports:

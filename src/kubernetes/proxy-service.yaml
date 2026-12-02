@@ -23,9 +23,10 @@ spec:
       containers:
         - name: proxy-service
           #        image: ghcr.io/db-exp/cinemaabysstest/movies-service:latest
-          image: architecture-cinemaabyss-proxy-service:latest
-          #        imagePullPolicy: Always
-          imagePullPolicy: IfNotPresent
+#          image: architecture-cinemaabyss-proxy-service:latest
+          image: ghcr.io/alex1056/architecture-cinemaabyss/proxy-service:latest
+          imagePullPolicy: Always
+#          imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 8000
           env:
@@ -36,7 +37,7 @@ spec:
             - name: MONOLITH_URL
               value: "http://monolith:8080"
             - name: MOVIES_MIGRATION_PERCENT
-              value: "50"
+              value: "100"
             - name: MOVIES_SERVICE_URL
               value: "http://movies-service:8081"
           resources:
