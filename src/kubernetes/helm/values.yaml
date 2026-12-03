@@ -33,11 +33,11 @@ database:
 monolith:
   enabled: true
   image:
-#    repository: ghcr.io/alex1056/architecture-cinemaabyss/monolith
-    repository: architecture-cinemaabyss-monolith
+    repository: ghcr.io/alex1056/architecture-cinemaabyss/monolith
+#    repository: architecture-cinemaabyss-monolith
     tag: latest
-    pullPolicy: IfNotPresent
-#    pullPolicy: Always
+#    pullPolicy: IfNotPresent
+    pullPolicy: Always
   replicas: 1
   resources:
     limits:
@@ -55,11 +55,11 @@ monolith:
 proxyService:
   enabled: true
   image:
-#    repository: ghcr.io/alex1056/architecture-cinemaabyss/proxy-service
-    repository: architecture-cinemaabyss-proxy-service
+    repository: ghcr.io/alex1056/architecture-cinemaabyss/proxy-service
+#    repository: architecture-cinemaabyss-proxy-service
     tag: latest
-#    pullPolicy: Always
-    pullPolicy: IfNotPresent
+    pullPolicy: Always
+#    pullPolicy: IfNotPresent
   replicas: 1
   resources:
     limits:
@@ -77,11 +77,11 @@ proxyService:
 moviesService:
   enabled: true
   image:
-#    repository: ghcr.io/alex1056/architecture-cinemaabyss/movies-service
-    repository: architecture-cinemaabyss-movies-service
+    repository: ghcr.io/alex1056/architecture-cinemaabyss/movies-service
+#    repository: architecture-cinemaabyss-movies-service
     tag: latest
-#    pullPolicy: Always
-    pullPolicy: IfNotPresent
+    pullPolicy: Always
+#    pullPolicy: IfNotPresent
   replicas: 1
   resources:
     limits:
@@ -99,11 +99,11 @@ moviesService:
 eventsService:
   enabled: true
   image:
-#    repository: ghcr.io/alex1056/architecture-cinemaabyss/events-service
-    repository: architecture-cinemaabyss-events-service
+    repository: ghcr.io/alex1056/architecture-cinemaabyss/events-service
+#    repository: architecture-cinemaabyss-events-service
     tag: latest
-#    pullPolicy: Always
-    pullPolicy: IfNotPresent
+    pullPolicy: Always
+#    pullPolicy: IfNotPresent
   replicas: 1
   resources:
     limits:
