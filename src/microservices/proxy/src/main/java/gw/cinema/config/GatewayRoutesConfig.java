@@ -48,12 +48,6 @@ public class GatewayRoutesConfig {
             return roll < migrationPercent;
         };
 
-//        // 0. 100% трафика с /api/users/** -> монолит
-//        RouterFunction<ServerResponse> apiUsersToMonolith = route(monolith.getId())
-//                .route(path("/api/users/**"), http())
-//                .before(uri(monolith.getUrl()))
-//                .build();
-
         // 1. migrationPercent% трафика с /api/** -> новый микросервис
         RouterFunction<ServerResponse> apiToMicroservice = route(microservice.getId())
                 .route(path("/api/movies/**").and(toMovieMicroservicePredicate), http())
@@ -67,9 +61,6 @@ public class GatewayRoutesConfig {
                 .build();
 
         // Объединяем по приоритету: от частного к общему
-//        return apiUsersToMonolith
-//                .and(apiToMicroservice)
-//                .and(apiToMonolith);
         return apiToMicroservice
                 .and(apiToMonolith);
     }
