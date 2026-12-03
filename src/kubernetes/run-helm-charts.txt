@@ -1,0 +1,6 @@
+Запуск
+helm upgrade --install release-1 ./helm --namespace cinemaabyss --create-namespace
+Uninstall
+helm uninstall release-1 -n cinemaabyss
+Посмотреть запущ. поды:
+kubectl get pods -n cinemaabyss

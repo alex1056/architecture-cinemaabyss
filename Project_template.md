@@ -5,7 +5,7 @@
 1. Спроектируйте to be архитектуру КиноБездны, разделив всю систему на отдельные домены и организовав интеграционное взаимодействие и единую точку вызова сервисов.
 Результат представьте в виде контейнерной диаграммы в нотации С4.
 Добавьте ссылку на файл в этот шаблон
-[ссылка на файл](ссылка)
+  - [Диаграмма контейнеров](docs/img/cineabyss_cont_diagramm.png)
 
 # Задание 2
 
@@ -59,6 +59,9 @@
 Необходимые тесты для проверки этого API вызываются при запуске npm run test:local из папки tests/postman 
 Приложите скриншот тестов и скриншот состояния топиков Kafka из UI http://localhost:8090 
 
+- [Скриншот тестов](docs/img/task-3-local.png)
+- [Скриншот топиков](docs/img/task-3-topics-8090.png)
+
 # Задание 3
 
 Команда начала переезд в Kubernetes для лучшего масштабирования и повышения надежности. 
@@ -109,6 +112,7 @@ jobs:
 Как только сборка отработает и в github registry появятся ваши образы, можно переходить к блоку настройки Kubernetes
 Успешным результатом данного шага является "зеленая" сборка и "зеленые" тесты
 
+- [Скриншот тестов](docs/img/task-3-ci.png)
 
 ### Proxy в Kubernetes
 
@@ -272,9 +276,13 @@ cat .docker/config.json | base64
   Часть тестов с health-чек упадет, но создание событий отработает.
   Откройте логи event-service и сделайте скриншот обработки событий
 
+  - [Скриншот тестов kubernetes](docs/img/test-k8s.png)
+  - [Скриншот обработки событий event-service](docs/img/k8s-events-after-test.png)
+
 #### Шаг 3
 Добавьте сюда скриншота вывода при вызове https://cinemaabyss.example.com/api/movies и  скриншот вывода event-service после вызова тестов.
-
+- [Скриншот вывода movie-service после одного запроса](docs/img/api-movies-once.png)
+- [Скриншот выводв movie-service после одного запроса и тестов k8s](docs/img/api-movies-after-k8s-test.png)
 
 # Задание 4
 Для простоты дальнейшего обновления и развертывания вам как архитектуру необходимо так же реализовать helm-чарты для прокси-сервиса и проверить работу 
@@ -350,102 +358,12 @@ minikube tunnel
 https://cinemaabyss.example.com/api/movies
 и приложите скриншот развертывания helm и вывода https://cinemaabyss.example.com/api/movies
 
+- [Скриншот установленного релиза helm](docs/img/helm-installed-release.png)
+- [Скриншот вызова api-movies установленно через helm](docs/img/helm-api-movies-once.png)
+
 ## Удаляем все
 
 ```bash
 kubectl delete all --all -n cinemaabyss
 kubectl delete namespace cinemaabyss
 ```
-
-
-
-
-
-Текущая конфигурация для echo сервиса (один 2 сервиса смотрят на одни и теже поды)
-
-cat <<EOF | kubectl apply -f -
-apiVersion: v1
-kind: Namespace
-metadata:
-  name: echo-test
----
-apiVersion: apps/v1
-kind: Deployment
-metadata:
-  name: echo-app
-  namespace: echo-test
-spec:
-  replicas: 2
-  selector:
-    matchLabels:
-      app: echo-app
-  template:
-    metadata:
-      labels:
-        app: echo-app
-    spec:
-      containers:
-        - name: echo
-          image: hashicorp/http-echo:1.0
-          args:
-            - "-text=Hello from Kubernetes Ingress!"
-            - "-listen=:5678"
-          ports:
-            - containerPort: 5678
----
-apiVersion: v1
-kind: Service
-metadata:
-  name: echo-service
-  namespace: echo-test
-spec:
-  selector:
-    app: echo-app
-  ports:
-    - protocol: TCP
-      port: 80
-      targetPort: 5678
----
-apiVersion: v1
-kind: Service
-metadata:
-  name: movies-service
-  namespace: echo-test
-spec:
-  selector:
-    app: echo-app
-  ports:
-    - protocol: TCP
-      port: 80
-      targetPort: 5678
----
-apiVersion: networking.k8s.io/v1
-kind: Ingress
-metadata:
-  name: echo-ingress
-  namespace: echo-test
-spec:
-  ingressClassName: nginx
-  rules:
-    - http:
-        paths:
-          - path: /
-            pathType: Prefix
-            backend:
-              service:
-                name: echo-service
-                port:
-                  number: 80
-    - host: movies.local
-      http:
-        paths:
-          - path: /
-            pathType: Prefix
-            backend:
-              service:
-                name: movies-service
-                port:
-                  number: 80
-EOF
-
-
