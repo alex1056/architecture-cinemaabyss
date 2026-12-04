@@ -5,6 +5,7 @@ services:
   postgres:
     image: postgres:14
     container_name: cinemaabyss-postgres
+    restart: unless-stopped
     environment:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres_password
@@ -56,6 +57,7 @@ services:
       context: ./src/monolith
       dockerfile: Dockerfile
     container_name: cinemaabyss-monolith
+    restart: unless-stopped
     depends_on:
       - postgres
     ports:
@@ -72,6 +74,7 @@ services:
       context: ./src/microservices/movies
       dockerfile: Dockerfile
     container_name: cinemaabyss-movies-service
+    restart: unless-stopped
     depends_on:
       - postgres
     ports:
@@ -88,6 +91,7 @@ services:
       context: ./src/microservices/events
       dockerfile: Dockerfile
     container_name: cinemaabyss-events-service
+    restart: unless-stopped
     depends_on:
       - postgres
       - kafka
@@ -105,6 +109,7 @@ services:
       context: ./src/microservices/proxy
       dockerfile: Dockerfile
     container_name: cinemaabyss-proxy-service
+    restart: unless-stopped
     depends_on:
       - monolith
       - movies-service
@@ -117,7 +122,7 @@ services:
       MOVIES_SERVICE_URL: http://movies-service:8081
       EVENTS_SERVICE_URL: http://events-service:8082
       GRADUAL_MIGRATION: "true"
-      MOVIES_MIGRATION_PERCENT: "50"
+      MOVIES_MIGRATION_PERCENT: 100
     networks:
       - cinemaabyss-network
 

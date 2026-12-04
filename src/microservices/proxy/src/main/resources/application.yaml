@@ -1,0 +1,36 @@
+server:
+  port: ${PORT:8000}
+  shutdown: graceful
+spring:
+  application:
+    name: proxy
+
+proxy:
+  feature-flag: ${GRADUAL_MIGRATION:false}
+  migration-percent: ${MOVIES_MIGRATION_PERCENT:80}
+  targets:
+    - id: route_1_old_monolith
+      url: ${MONOLITH_URL:http://monolith:8080}
+      weight: ${MOVIES_MIGRATION_PERCENT:80}
+    - id: route_2_new_movie_microservice
+      url: ${MOVIES_SERVICE_URL:http://movies-service:8081}
+      weight: 0 # Вычислится автоматически как 100 - migration-percent
+
+logging:
+  level:
+    gw.cinema: INFO
+    org.springframework.web.servlet.DispatcherServlet: DEBUG
+    org.springframework.web.client: DEBUG
+    org.springframework.cloud.gateway.server.mvc: INFO
+#    application: ${APP_LOG_LEVEL:DEBUG}
+#    org.springframework: ${SPRING_LOG_LEVEL:DEBUG}
+#    org.hibernate: ${HIBERNATE_LOG_LEVEL:INFO}
+#    liquibase: ${LIQUIBASE_LOG_LEVEL:INFO}
+
+management:
+  endpoints:
+    web:
+      base-path: /
+      exposure:
+        include: health
+

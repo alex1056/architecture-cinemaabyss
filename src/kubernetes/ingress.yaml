@@ -8,11 +8,39 @@ metadata:
     nginx.ingress.kubernetes.io/ssl-redirect: "false"
 spec:
   rules:
+    - host: cinemaabyss.monolith
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: monolith
+                port:
+                  number: 8080
+    - host: cinemaabyss.events
+      http:
+        paths:
+        - path: /
+          pathType: Prefix
+          backend:
+            service:
+              name: events-service
+              port:
+                number: 8082
+    - host: cinemaabyss.movies
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: movies-service
+                port:
+                  number: 8081
     - host: cinemaabyss.example.com
       http:
         paths:
-          #дополните конфигурацию для /
-          ...
           - path: /api/events
             pathType: Prefix
             backend:
@@ -20,3 +48,34 @@ spec:
                 name: events-service
                 port:
                   number: 8082
+          - path: /api/movies
+            pathType: Prefix
+            backend:
+              service:
+                name: movies-service
+                port:
+                  number: 8081
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: proxy-service
+                port:
+                  number: 8000
+#          - path: /
+#            pathType: Prefix
+#            backend:
+#              service:
+#                name: monolith # или proxy-service (порт 8000), если трафик идет через Strangler Fig
+#                port:
+#                  number: 8080
+#    - host: cinemaabyss.proxy # убрал чтобы все запросы приходили на proxy если не задано явного хоста
+    - http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: proxy-service
+                port:
+                  number: 8000

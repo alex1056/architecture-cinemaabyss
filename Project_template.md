@@ -5,7 +5,7 @@
 1. Спроектируйте to be архитектуру КиноБездны, разделив всю систему на отдельные домены и организовав интеграционное взаимодействие и единую точку вызова сервисов.
 Результат представьте в виде контейнерной диаграммы в нотации С4.
 Добавьте ссылку на файл в этот шаблон
-[ссылка на файл](ссылка)
+  - [Диаграмма контейнеров](docs/img/cineabyss_cont_diagramm.png)
 
 # Задание 2
 
@@ -59,6 +59,9 @@
 Необходимые тесты для проверки этого API вызываются при запуске npm run test:local из папки tests/postman 
 Приложите скриншот тестов и скриншот состояния топиков Kafka из UI http://localhost:8090 
 
+- [Скриншот тестов](docs/img/task-3-local.png)
+- [Скриншот топиков](docs/img/task-3-topics-8090.png)
+
 # Задание 3
 
 Команда начала переезд в Kubernetes для лучшего масштабирования и повышения надежности. 
@@ -109,12 +112,13 @@ jobs:
 Как только сборка отработает и в github registry появятся ваши образы, можно переходить к блоку настройки Kubernetes
 Успешным результатом данного шага является "зеленая" сборка и "зеленые" тесты
 
+- [Скриншот тестов](docs/img/task-3-ci.png)
 
 ### Proxy в Kubernetes
 
 #### Шаг 1
 Для деплоя в kubernetes необходимо залогиниться в docker registry Github'а.
-1. Создайте Personal Access Token (PAT) https://github.com/settings/tokens . Создавайте class с правом read:packages
+1. Создайте Personal Access Token (PAT) https://github.com/settings/tokens . Создавайте class с правом read:packages 
 2. В src/kubernetes/*.yaml (event-service, monolith, movies-service и proxy-service)  отредактируйте путь до ваших образов 
 ```bash
  spec:
@@ -272,9 +276,13 @@ cat .docker/config.json | base64
   Часть тестов с health-чек упадет, но создание событий отработает.
   Откройте логи event-service и сделайте скриншот обработки событий
 
+  - [Скриншот тестов kubernetes](docs/img/test-k8s.png)
+  - [Скриншот обработки событий event-service](docs/img/k8s-events-after-test.png)
+
 #### Шаг 3
 Добавьте сюда скриншота вывода при вызове https://cinemaabyss.example.com/api/movies и  скриншот вывода event-service после вызова тестов.
-
+- [Скриншот вывода movie-service после одного запроса](docs/img/api-movies-once.png)
+- [Скриншот выводв movie-service после одного запроса и тестов k8s](docs/img/api-movies-after-k8s-test.png)
 
 # Задание 4
 Для простоты дальнейшего обновления и развертывания вам как архитектуру необходимо так же реализовать helm-чарты для прокси-сервиса и проверить работу 
@@ -349,6 +357,9 @@ minikube tunnel
 Потом вызовите 
 https://cinemaabyss.example.com/api/movies
 и приложите скриншот развертывания helm и вывода https://cinemaabyss.example.com/api/movies
+
+- [Скриншот установленного релиза helm](docs/img/helm-installed-release.png)
+- [Скриншот вызова api-movies установленно через helm](docs/img/helm-api-movies-once.png)
 
 ## Удаляем все
 
